@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="slides-format" content="viewport">
+  <title>Aprendizado Supervisionado no Brasil</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --color-bg: #0f0a2a;
+      --color-bg-deep: #08111f;
+      --color-surface: #1b163d;
+      --color-text: #f8fafc;
+      --color-text-secondary: #dbe4f0;
+      --color-text-muted: #94a3b8;
+      --color-accent-1: #22c55e;
+      --color-accent-2: #06b6d4;
+      --color-accent-3: #a78bfa;
+      --color-glass-bg: rgba(255,255,255,0.06);
+      --color-glass-border: rgba(255,255,255,0.10);
+      --color-vignette: rgba(0,0,0,0.45);
+      --font-display: 'Instrument Serif', serif;
+      --font-body: 'Inter', sans-serif;
+    }
+  </style>
+  <style>
+    :root { --color-bg: #0f0a2a; --color-text: #f8fafc; --glow-color-rgb: 34,197,94; --font-body:'Inter',sans-serif; }
+    *,*::before,*::after{box-sizing:border-box}
+    html,body{background:var(--color-bg);margin:0}
+    body{font-family:var(--font-body);color:var(--color-text);overflow:hidden;height:100vh;width:100vw}
+    .deck{width:100vw;height:100vh;position:relative}
+    .slide{position:absolute;top:0;left:0;width:100%;height:100%;background:var(--color-bg);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transform:scale(.95);transition:opacity .7s ease,transform .7s ease;pointer-events:none;overflow:hidden}
+    .slide.active{opacity:1;transform:scale(1);pointer-events:all}
+    .slide>.content{position:relative;z-index:2;width:100%;max-width:1180px;padding:clamp(1.5rem,4vw,4rem)}
+    .nav-controls{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:16px;z-index:100;background:rgba(255,255,255,.08);backdrop-filter:blur(10px);padding:10px 24px;border-radius:40px;border:1px solid rgba(255,255,255,.12)}
+    .nav-btn{width:40px;height:40px;border:none;background:rgba(255,255,255,.06);color:#22c55e;border-radius:50%;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .slide-dots{display:flex;gap:8px}.dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.18);cursor:pointer}.dot.active{background:#22c55e;transform:scale(1.3)}
+    .slide-counter{font-size:.8rem;color:#cbd5e1;min-width:48px;text-align:center}
+    .reveal{opacity:0;transform:translateY(20px)}
+    @keyframes float-slow{0%{transform:translate(0,0) scale(1)}25%{transform:translate(60px,-50px) scale(1.12)}50%{transform:translate(-40px,40px) scale(.9)}75%{transform:translate(50px,20px) scale(1.08)}100%{transform:translate(0,0) scale(1)}}
+    @keyframes float-drift{0%{transform:translate(0,0) scale(1) rotate(0deg)}33%{transform:translate(-50px,-60px) scale(1.15) rotate(3deg)}66%{transform:translate(40px,30px) scale(.88) rotate(-2deg)}100%{transform:translate(0,0) scale(1) rotate(0deg)}}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-15px)}}
+    .gradient-mesh{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}.blob{position:absolute;border-radius:50%;filter:blur(80px);animation:float-slow 10s ease-in-out infinite}.blob:nth-child(2){animation:float-drift 14s ease-in-out infinite}.blob:nth-child(3){animation:float-slow 18s ease-in-out infinite reverse}
+    .slide::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");background-repeat:repeat;background-size:256px 256px;opacity:.03;mix-blend-mode:overlay}
+    .slide::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 50%,var(--color-vignette) 100%)}
+    .bar-chart{display:flex;align-items:flex-end;gap:.7rem;height:180px}.bar-col{display:flex;flex-direction:column;align-items:center;gap:.35rem;flex:1}.bar{border-radius:8px 8px 0 0;width:100%}
+    .bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--color-accent-1),var(--color-accent-2))}
+    .text-glow{text-shadow:0 0 20px rgba(var(--glow-color-rgb),.45),0 0 40px rgba(var(--glow-color-rgb),.18)}
+    .deco-shape{position:absolute;border-radius:9999px;filter:blur(24px);opacity:.16;z-index:1;pointer-events:none}
+    .pill{display:inline-block;padding:.4rem .85rem;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(255,255,255,.05)}
+  </style>
+</head>
+<body>
+<div class="mouse-spotlight" style="position:fixed;inset:0;z-index:99;pointer-events:none;"></div>
+<div class="deck">
+  <div class="slide slide-1 active" data-slide="1">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:500px;height:500px;top:-120px;right:-120px;background:var(--color-accent-1);opacity:.16"></div>
+      <div class="blob" style="width:300px;height:300px;bottom:-80px;left:-60px;background:var(--color-accent-2);opacity:.12"></div>
+      <div class="blob" style="width:220px;height:220px;top:42%;left:16%;background:var(--color-accent-3);opacity:.1"></div>
+    </div>
+    <canvas class="particle-canvas" style="position:absolute;inset:0;z-index:1"></canvas>
+    <div class="content text-center">
+      <div class="text-[120px] mb-5 animate-[float_3s_ease-in-out_infinite]">🇧🇷</div>
+      <h1 class="font-display text-[clamp(2.5rem,6vw,5rem)] font-black bg-linear-to-br from-accent-1 via-accent-2 to-accent-3 bg-clip-text text-transparent tracking-tight mb-4 reveal">Aprendizado Supervisionado no Brasil</h1>
+      
+      
+    </div>
+  </div>
+
+  <div class="slide slide-3" data-slide="2">
+    <div class="gradient-mesh"><div class="blob" style="width:360px;height:360px;top:-80px;right:-80px;background:var(--color-accent-1);opacity:.09"></div><div class="blob" style="width:240px;height:240px;bottom:-60px;left:-40px;background:var(--color-accent-3);opacity:.07"></div></div>
+    <div class="deco-shape" data-speed="0.03" style="width:180px;height:180px;background:var(--color-accent-2);top:14%;left:6%"></div>
+    <div class="content">
+      <h2 class="font-display text-[clamp(2rem,4.5vw,3rem)] font-bold mb-3 reveal">Caso 1: Nubank e fraude</h2>
+      <p class="text-xl text-text-secondary mb-8 max-w-4xl reveal">No contexto brasileiro, fraude financeira é um exemplo muito forte porque o valor é imediato: perda evitada, menos falso positivo e mais confiança do cliente.</p>
+      <div class="grid grid-cols-3 gap-5 mb-8">
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-6 reveal"><div class="text-4xl font-black text-glow" data-count="7"></div><div class="text-sm uppercase tracking-[0.18em] text-text-muted mt-2">R$ bi/ano em perdas com fraude em cartões no Brasil</div></div>
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-6 reveal"><div class="text-4xl font-black text-glow" data-count="99"></div><div class="text-sm uppercase tracking-[0.18em] text-text-muted mt-2">% de fraudes classificadas corretamente em estudo brasileiro</div></div>
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-6 reveal"><div class="text-4xl font-black text-glow" data-count="2"></div><div class="text-sm uppercase tracking-[0.18em] text-text-muted mt-2">Camadas na prática: regras rápidas + modelos ML no fluxo</div></div>
+      </div>
+      <div class="grid grid-cols-2 gap-6">
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-6 reveal">
+          <h3 class="text-xl font-bold mb-3">Sinais usados pelo modelo</h3>
+          <ul class="space-y-2 text-text-secondary text-lg"><li>• Valor da transação, horário e geolocalização</li><li>• Histórico do cliente e padrão normal de uso</li><li>• Sequência anômala de tentativas e comportamento do dispositivo</li><li>• Relação entre risco estimado e ação de bloqueio</li></ul>
+        </div>
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-6 reveal">
+          <h3 class="text-xl font-bold mb-3">Trocando em Miúdos</h3>
+          <ul class="space-y-2 text-text-secondary text-lg"><li>• Fraude bloqueada = prejuízo evitado</li><li>• Menos falso positivo = menos atrito com cliente bom</li><li>• Decisão em milissegundos = escala operacional</li><li>• Melhora direta em risco, NPS e margem</li></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide slide-4" data-slide="3">
+    <div class="gradient-mesh"><div class="blob" style="width:380px;height:380px;top:-90px;right:-80px;background:var(--color-accent-2);opacity:.08"></div><div class="blob" style="width:220px;height:220px;bottom:-40px;left:-20px;background:var(--color-accent-1);opacity:.06"></div></div>
+    <div class="content">
+      <h2 class="font-display text-[clamp(2rem,4.5vw,3rem)] font-bold mb-8 reveal">Como funciona: fraude com aprendizado supervisionado</h2>
+      <div class="grid grid-cols-4 gap-5">
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-6 reveal"><div class="text-3xl mb-3">🗂️</div><h3 class="font-bold text-lg mb-2">1. Dados rotulados</h3><p class="text-text-secondary">Transações passadas marcadas como legítimas ou fraudulentas.</p></div>
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-6 reveal"><div class="text-3xl mb-3">🧩</div><h3 class="font-bold text-lg mb-2">2. Atributos</h3><p class="text-text-secondary">Criação de variáveis: hora, valor, frequência, distância, device e padrão comportamental.</p></div>
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-6 reveal"><div class="text-3xl mb-3">🤖</div><h3 class="font-bold text-lg mb-2">3. Treinamento</h3><p class="text-text-secondary">Modelos como regressão logística, random forest ou XGBoost aprendem o padrão de fraude.</p></div>
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-6 reveal"><div class="text-3xl mb-3">⚡</div><h3 class="font-bold text-lg mb-2">4. Decisão online</h3><p class="text-text-secondary">Nova transação recebe score de risco; o sistema aprova, revisa ou bloqueia.</p></div>
+      </div>
+      <div class="mt-8 bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-6 reveal">
+        <div class="text-sm uppercase tracking-[0.18em] text-text-muted mb-3">Fala executiva para a aula</div>
+        <p class="text-2xl leading-tight">“O modelo aprende com fraudes do passado para reduzir perdas futuras sem piorar a experiência do cliente.”</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide slide-5" data-slide="4">
+    <div class="gradient-mesh"><div class="blob" style="width:360px;height:360px;top:-80px;right:-80px;background:var(--color-accent-3);opacity:.09"></div><div class="blob" style="width:240px;height:240px;bottom:-60px;left:-40px;background:var(--color-accent-2);opacity:.07"></div></div>
+    <canvas class="particle-canvas-ambient" style="position:absolute;inset:0;z-index:1"></canvas>
+    <div class="content">
+      <h2 class="font-display text-[clamp(2rem,4.5vw,3rem)] font-bold mb-3 reveal">Caso 2: iFood</h2>
+      <p class="text-xl text-text-secondary mb-8 max-w-4xl reveal">O iFood é excelente para aula porque combina dois problemas supervisionados que gestores enxergam claramente: recomendação personalizada e previsão de tempo de entrega.</p>
+      <div class="grid grid-cols-3 gap-5 mb-8">
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-6 reveal"><div class="text-4xl font-black text-glow" data-count="120"></div><div class="text-sm uppercase tracking-[0.18em] text-text-muted mt-2">milhões de pedidos por mês</div></div>
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-6 reveal"><div class="text-4xl font-black text-glow" data-count="17"></div><div class="text-sm uppercase tracking-[0.18em] text-text-muted mt-2">times de machine learning</div></div>
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-6 reveal"><div class="text-4xl font-black text-glow" data-count="120"></div><div class="text-sm uppercase tracking-[0.18em] text-text-muted mt-2">modelos de IA operando diariamente</div></div>
+      </div>
+      <div class="grid grid-cols-2 gap-6">
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-6 reveal">
+          <h3 class="text-xl font-bold mb-3">Aplicação A: recomendação</h3>
+          <p class="text-text-secondary text-lg">O sistema aprende com cliques, pedidos anteriores, horário, localização e perfis parecidos para sugerir restaurantes e pratos mais relevantes.</p>
+        </div>
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-6 reveal">
+          <h3 class="text-xl font-bold mb-3">Aplicação B: ETA</h3>
+          <p class="text-text-secondary text-lg">Modelos usam dados históricos de entregas, trânsito, clima e tempo de preparo para prever o prazo mais provável de entrega.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide slide-6" data-slide="5">
+    <div class="gradient-mesh"><div class="blob" style="width:330px;height:330px;top:-70px;right:-60px;background:var(--color-accent-1);opacity:.08"></div><div class="blob" style="width:240px;height:240px;bottom:-60px;left:-40px;background:var(--color-accent-2);opacity:.06"></div></div>
+    <div class="deco-shape" data-speed="0.04" style="width:220px;height:220px;background:var(--color-accent-1);top:20%;right:8%"></div>
+    <div class="content">
+      <h2 class="font-display text-[clamp(2rem,4.5vw,3rem)] font-bold mb-8 reveal">Como funciona: recomendação e ETA</h2>
+      <div class="grid grid-cols-2 gap-8">
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal">
+          <div class="pill text-sm uppercase tracking-[0.18em] text-text-muted mb-4">Recomendação</div>
+          <ul class="space-y-3 text-lg text-text-secondary">
+            <li>• Rótulo implícito: clicou, pediu, repetiu pedido, avaliou bem</li>
+            <li>• Features: horário, bairro, ticket, categoria, histórico do usuário</li>
+            <li>• Saída: probabilidade de interesse por restaurante ou prato</li>
+            <li>• Valor: mais conversão, ticket e retenção</li>
+          </ul>
+        </div>
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal">
+          <div class="pill text-sm uppercase tracking-[0.18em] text-text-muted mb-4">Previsão de entrega</div>
+          <ul class="space-y-3 text-lg text-text-secondary">
+            <li>• Rótulo: tempo real de entrega observado no passado</li>
+            <li>• Features: trânsito, clima, distância, preparo e oferta de entregadores</li>
+            <li>• Saída: previsão em minutos para cada pedido</li>
+            <li>• Valor: melhor SLA, menos ansiedade e menos suporte</li>
+          </ul>
+        </div>
+      </div>
+      <div class="mt-8 bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-6 reveal">
+        <p class="text-2xl leading-tight">“Aqui o aprendizado supervisionado melhora duas decisões de negócio ao mesmo tempo: o que mostrar e quando prometer entregar.”</p>
+      </div>
+    </div>
+  </div>
+
+  
+
+  
+  <div class="slide slide-7" data-slide="6">
+    <div class="gradient-mesh"><div class="blob" style="width:380px;height:380px;top:-80px;right:-80px;background:var(--color-accent-1);opacity:.09"></div><div class="blob" style="width:260px;height:260px;bottom:-70px;left:-30px;background:var(--color-accent-3);opacity:.07"></div></div>
+    <div class="content">
+      <h2 class="font-display text-[clamp(2rem,4.5vw,3rem)] font-bold mb-3 reveal">Caso 3: Petrobras e manutenção preditiva</h2>
+      <p class="text-xl text-text-secondary mb-8 max-w-4xl reveal">Na indústria brasileira, manutenção preditiva é didaticamente forte porque conecta sensor, histórico de falhas e decisão operacional com impacto direto em custo e disponibilidade.</p>
+      <div class="grid grid-cols-2 gap-6 mb-8">
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal">
+          <h3 class="text-xl font-bold mb-3">Lógica do caso</h3>
+          <p class="text-text-secondary text-lg">Dados de turbinas, pressão, vibração, temperatura e histórico de manutenção alimentam modelos que estimam probabilidade de falha ou necessidade de reposição.</p>
+        </div>
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-7 reveal">
+          <h3 class="text-xl font-bold mb-3">Valor gerado</h3>
+          <p class="text-text-secondary text-lg">Menos parada não planejada, menor custo de manutenção corretiva, mais segurança operacional e melhor planejamento de sobressalentes.</p>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-5">
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-6 reveal"><div class="text-3xl mb-2">📡</div><div class="font-bold text-lg">Entrada</div><div class="text-text-secondary">Sensores e histórico de manutenção</div></div>
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-6 reveal"><div class="text-3xl mb-2">🛠️</div><div class="font-bold text-lg">Saída</div><div class="text-text-secondary">Probabilidade de falha e decisão de intervenção</div></div>
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-6 reveal"><div class="text-3xl mb-2">💰</div><div class="font-bold text-lg">Resultado</div><div class="text-text-secondary">Mais disponibilidade e menos desperdício de estoque</div></div>
+      </div>
+    </div>
+  </div>
+
+  
+<div class="slide slide-8" data-slide="7">
+    <div class="gradient-mesh"><div class="blob" style="width:350px;height:350px;top:-80px;right:-80px;background:var(--color-accent-2);opacity:.08"></div><div class="blob" style="width:220px;height:220px;bottom:-50px;left:-20px;background:var(--color-accent-1);opacity:.06"></div></div>
+    <div class="content">
+      <h2 class="font-display text-[clamp(2rem,4.5vw,3rem)] font-bold mb-8 reveal">Como funciona: manutenção preditiva</h2>
+      <div class="grid grid-cols-4 gap-5 mb-8">
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-6 reveal"><div class="text-3xl mb-3">📈</div><h3 class="font-bold mb-2">1. Coleta contínua</h3><p class="text-text-secondary">Sensores geram séries temporais de operação.</p></div>
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-6 reveal"><div class="text-3xl mb-3">🏷️</div><h3 class="font-bold mb-2">2. Rótulo</h3><p class="text-text-secondary">Falha, desgaste ou troca efetiva no histórico.</p></div>
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-6 reveal"><div class="text-3xl mb-3">🔮</div><h3 class="font-bold mb-2">3. Previsão</h3><p class="text-text-secondary">Modelo estima se vai falhar ou quando tende a falhar.</p></div>
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-6 reveal"><div class="text-3xl mb-3">📅</div><h3 class="font-bold mb-2">4. Planejamento</h3><p class="text-text-secondary">Manutenção programada e compra certa de peças.</p></div>
+      </div>
+    </div>
+  </div><div class="slide slide-10" data-slide="8">
+    <div class="gradient-mesh"><div class="blob" style="width:360px;height:360px;top:-70px;right:-70px;background:var(--color-accent-1);opacity:.08"></div><div class="blob" style="width:240px;height:240px;bottom:-50px;left:-30px;background:var(--color-accent-2);opacity:.06"></div></div>
+    <div class="content">
+      <h2 class="font-display text-[clamp(2rem,4.5vw,3rem)] font-bold mb-8 reveal">Quadro Comparativo</h2>
+      <div class="grid grid-cols-3 gap-6 mb-8">
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-6 reveal"><h3 class="font-bold text-xl mb-3">Problema</h3><ul class="space-y-2 text-text-secondary"><li>• Fraude</li><li>• Recomendação e ETA</li><li>• Falha de ativo</li></ul></div>
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-6 reveal"><h3 class="font-bold text-xl mb-3">Tipo de saída</h3><ul class="space-y-2 text-text-secondary"><li>• Classe: fraude ou não</li><li>• Score de interesse / minutos</li><li>• Classe ou tempo até falha</li></ul></div>
+        <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-6 reveal"><h3 class="font-bold text-xl mb-3">Valor de negócio</h3><ul class="space-y-2 text-text-secondary"><li>• Perda evitada</li><li>• Receita e experiência</li><li>• Eficiência e disponibilidade</li></ul></div>
+      </div>
+      <div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl p-6 reveal">
+        <p class="text-2xl leading-tight">Mensagem final: <span class="text-accent-1 font-semibold">aprendizado supervisionado vale a pena quando melhora uma decisão recorrente, mensurável e de alto volume.</span></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide slide-11" data-slide="9">
+    <div class="gradient-mesh"><div class="blob" style="width:500px;height:500px;top:-120px;right:-120px;background:var(--color-accent-1);opacity:.15"></div><div class="blob" style="width:300px;height:300px;bottom:-80px;left:-60px;background:var(--color-accent-2);opacity:.12"></div><div class="blob" style="width:200px;height:200px;top:40%;left:15%;background:var(--color-accent-3);opacity:.1"></div></div>
+    <canvas class="particle-canvas" style="position:absolute;inset:0;z-index:1"></canvas>
+    <div class="content text-center">
+      <div class="text-[110px] mb-5 animate-[float_3s_ease-in-out_infinite]">🎓</div>
+      <h2 class="font-display text-[clamp(2.8rem,6vw,5rem)] font-black bg-linear-to-br from-accent-1 via-accent-2 to-accent-3 bg-clip-text text-transparent tracking-tight mb-4 reveal">Obrigado</h2>
+    </div>
+  </div>
+</div>
+<div class="nav-controls">
+  <button class="nav-btn" onclick="changeSlide(-1)">&#8249;</button>
+  <div class="slide-dots" id="dots"></div>
+  <button class="nav-btn" onclick="changeSlide(1)">&#8250;</button>
+  <span class="slide-counter" id="counter">1 / 8</span>
+</div>
+<script>
+let current=1;const total=document.querySelectorAll('.slide').length;const dotsContainer=document.getElementById('dots');const counter=document.getElementById('counter');for(let i=1;i<=total;i++){const dot=document.createElement('div');dot.className='dot'+(i===1?' active':'');dot.onclick=()=>goToSlide(i);dotsContainer.appendChild(dot)}
+function goToSlide(n){const prev=document.querySelector('.slide.active');const next=document.querySelector(`.slide[data-slide="${n}"]`);if(prev)prev.classList.remove('active');if(next){next.classList.add('active');animateSlide(next)}current=n;updateNav()}
+function changeSlide(dir){let next=current+dir;if(next<1)next=total;if(next>total)next=1;goToSlide(next)}
+function updateNav(){document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i+1===current));counter.textContent=current+' / '+total}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();changeSlide(1)}if(e.key==='ArrowLeft'){e.preventDefault();changeSlide(-1)}});let touchStartX=0;document.addEventListener('touchstart',e=>{touchStartX=e.touches[0].clientX});document.addEventListener('touchend',e=>{const diff=touchStartX-e.changedTouches[0].clientX;if(Math.abs(diff)>50)changeSlide(diff>0?1:-1)});
+function animateSlide(slide){slide.querySelectorAll('.reveal').forEach((el,i)=>{el.style.transition='none';el.style.opacity='0';el.style.transform='translateY(20px)';el.offsetHeight;const delay=i*.08;el.style.transition=`opacity .35s ease ${delay}s, transform .35s ease ${delay}s`;el.style.opacity='1';el.style.transform='translateY(0px)'});animateSlideEffects(slide)}
+function animateSlideEffects(slide){slide.querySelectorAll('[data-count]:not(.counted)').forEach(el=>{el.classList.add('counted');const target=parseInt(el.dataset.count);let cur=0;const step=target/40;const suffix=el.dataset.suffix||'';const timer=setInterval(()=>{cur+=step;if(cur>=target){cur=target;clearInterval(timer)}el.textContent=Math.round(cur).toLocaleString()+suffix},30)});slide.querySelectorAll('.bar-fill:not(.fill-init)').forEach((bar,i)=>{bar.classList.add('fill-init');bar.style.width='0%';bar.style.transition=`width .5s ease ${i*.08}s`;bar.offsetHeight;bar.style.width=bar.dataset.width+'%';});}
+document.addEventListener('mousemove',e=>{const spotlight=document.querySelector('.mouse-spotlight');if(spotlight){const rgb=getComputedStyle(document.documentElement).getPropertyValue('--glow-color-rgb').trim()||'34,197,94';spotlight.style.background=`radial-gradient(600px circle at ${e.clientX}px ${e.clientY}px, rgba(${rgb}, 0.06), transparent 40%)`;}});
+(function(){let mouseX=window.innerWidth/2,mouseY=window.innerHeight/2;const cx=window.innerWidth/2,cy=window.innerHeight/2;document.addEventListener('mousemove',e=>{mouseX=e.clientX;mouseY=e.clientY});(function tick(){const ox=(mouseX-cx)/cx,oy=(mouseY-cy)/cy;document.querySelectorAll('.deco-shape').forEach(shape=>{const speed=parseFloat(shape.dataset.speed)||0.03;shape.style.transform=`translate(${ox*speed*100}px, ${oy*speed*100}px)`});requestAnimationFrame(tick)})()})();
+window.initParticles=function(canvas,options){if(!canvas)return;const ctx=canvas.getContext('2d');canvas.width=canvas.offsetWidth;canvas.height=canvas.offsetHeight;const interactive=options.interactive!==false;const count=options.count||(interactive?55:18);let mx=-1000,my=-1000;const rgb=getComputedStyle(document.documentElement).getPropertyValue('--glow-color-rgb').trim()||'34,197,94';const [r,g,b]=rgb.split(',').map(Number);const particles=Array.from({length:count},()=>({x:Math.random()*canvas.width,y:Math.random()*canvas.height,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,size:Math.random()*2.5+.8,alpha:Math.random()*.35+.1}));if(interactive){canvas.addEventListener('mousemove',e=>{const rect=canvas.getBoundingClientRect();mx=e.clientX-rect.left;my=e.clientY-rect.top});canvas.addEventListener('mouseleave',()=>{mx=-1000;my=-1000})}(function animate(){ctx.clearRect(0,0,canvas.width,canvas.height);particles.forEach(p=>{if(interactive){const dx=p.x-mx,dy=p.y-my,dist=Math.sqrt(dx*dx+dy*dy);if(dist<120){const force=(120-dist)/120*2;p.vx+=(dx/dist)*force*.1;p.vy+=(dy/dist)*force*.1}}p.vx*=.98;p.vy*=.98;p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=canvas.width;if(p.x>canvas.width)p.x=0;if(p.y<0)p.y=canvas.height;if(p.y>canvas.height)p.y=0;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fillStyle=`rgba(${r},${g},${b},${p.alpha})`;ctx.fill()});requestAnimationFrame(animate)})()};
+document.querySelectorAll('.particle-canvas').forEach(c=>window.initParticles(c,{interactive:true,count:55}));document.querySelectorAll('.particle-canvas-ambient').forEach(c=>window.initParticles(c,{interactive:false,count:18}));try{animateSlide(document.querySelector('.slide.active'))}catch(e){}
+</script>
+</body>
+</html>
